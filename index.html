@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MiZan ميزان v2.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060d16;--bg2:#0c1620;--bg3:#111d2a;
+  --gold:#d4af37;--gold2:#f0d060;--gold3:rgba(212,175,55,.18);
+  --green:#3a8c4e;--green2:#4db362;
+  --text:#e8dfc8;--text2:rgba(232,223,200,.65);--text3:rgba(232,223,200,.32);
+  --red:#e05555;--orange:#d4834a;--purple:#a78bfa;
+  --card:rgba(255,255,255,.03);--border:rgba(212,175,55,.14);--border2:rgba(212,175,55,.32);
+  --r:16px;--font:'EB Garamond',Georgia,serif;--arabic:'Amiri',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.75;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--gold3);border-radius:3px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,.3)}50%{box-shadow:0 0 0 8px rgba(212,175,55,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{0%,100%{text-shadow:0 0 8px rgba(212,175,55,.4)}50%{text-shadow:0 0 20px rgba(212,175,55,.8),0 0 40px rgba(212,175,55,.3)}}
+header{
+  background:linear-gradient(180deg,rgba(6,13,22,0) 0%,rgba(6,13,22,.95) 100%),linear-gradient(135deg,#060d16 0%,#0c1620 50%,#060d16 100%);
+  border-bottom:1px solid var(--border);text-align:center;padding:40px 20px 32px;position:relative;overflow:hidden;
+}
+header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(212,175,55,.08) 0%,transparent 70%);pointer-events:none;}
+.logo-icon{font-size:2.8rem;animation:glow 3s ease-in-out infinite;display:block;margin-bottom:8px}
+.logo-ar{font-family:var(--arabic);font-size:2.2rem;font-weight:700;color:var(--gold);letter-spacing:.02em;display:block;line-height:1.2}
+.logo-en{font-size:1rem;color:var(--text2);letter-spacing:.18em;text-transform:uppercase;margin-top:4px;display:block}
+.logo-sub{font-size:.82rem;color:var(--text3);margin-top:6px;letter-spacing:.06em}
+.hadith-banner{background:linear-gradient(135deg,rgba(212,175,55,.06),rgba(212,175,55,.02));border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:18px 24px;text-align:center;}
+.hadith-banner .ar{font-family:var(--arabic);font-size:1.25rem;color:var(--gold);direction:rtl;display:block;margin-bottom:6px}
+.hadith-banner .fr{font-size:.88rem;color:var(--text2);font-style:italic}
+.hadith-banner .ref{font-size:.78rem;color:var(--text3);margin-top:4px}
+nav.tabs{display:flex;overflow-x:auto;gap:0;background:var(--bg2);border-bottom:1px solid var(--border);scrollbar-width:none;}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab-btn{flex:1;min-width:100px;padding:14px 10px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text2);font-family:var(--font);font-size:.9rem;cursor:pointer;transition:.2s;white-space:nowrap;}
+.tab-btn:hover{color:var(--text);background:rgba(212,175,55,.04)}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);background:rgba(212,175,55,.06)}
+.tab-content{display:none;padding:24px 20px;max-width:780px;margin:0 auto}
+.tab-content.active{display:block;animation:fadeUp .35s ease}
+#api-status-box{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:var(--r);margin-bottom:18px;font-size:.84rem;border:1px solid;background:rgba(58,140,78,.12);border-color:rgba(58,140,78,.35);color:#6fcf81;}
+.status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--green2);animation:pulse 2s infinite}
+.stats-bar{display:flex;gap:16px;flex-wrap:wrap;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:.8rem;color:var(--text3);margin-bottom:16px;}
+.stats-bar b{color:var(--gold)}
+textarea#input-text{width:100%;min-height:110px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);font-family:var(--font);font-size:1rem;padding:16px;resize:vertical;transition:border-color .2s,box-shadow .2s;outline:none;}
+textarea#input-text:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.1)}
+textarea#input-text::placeholder{color:var(--text3)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:10px;border:none;cursor:pointer;font-family:var(--font);font-size:.95rem;font-weight:600;transition:.2s;}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a1520;box-shadow:0 4px 20px rgba(212,175,55,.2);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(212,175,55,.35)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-secondary{background:var(--card);border:1px solid var(--border2);color:var(--text2);}
+.btn-secondary:hover{border-color:var(--gold);color:var(--gold)}
+.examples-grid{display:grid;gap:8px;margin-top:16px}
+.example-chip{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;cursor:pointer;transition:.18s;font-size:.85rem;color:var(--text2);text-align:left;}
+.example-chip:hover{border-color:var(--gold);color:var(--text);background:rgba(212,175,55,.05)}
+.example-chip .ar{font-family:var(--arabic);font-size:1rem;color:var(--gold2);direction:rtl;display:block;margin-bottom:3px}
+.result-card{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:20px;margin-top:20px;animation:fadeUp .3s ease;}
+.result-card.sahih{border-color:rgba(58,140,78,.5);background:rgba(58,140,78,.05)}
+.result-card.daif{border-color:rgba(208,131,74,.5);background:rgba(208,131,74,.05)}
+.result-card.mawdu{border-color:rgba(224,85,85,.5);background:rgba(224,85,85,.05)}
+.verdict-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:20px;font-size:.82rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px;}
+.verdict-badge.sahih{background:rgba(58,140,78,.2);color:#6fcf81;border:1px solid rgba(58,140,78,.4)}
+.verdict-badge.daif{background:rgba(208,131,74,.2);color:#e8a96a;border:1px solid rgba(208,131,74,.4)}
+.verdict-badge.mawdu{background:rgba(224,85,85,.2);color:#f08080;border:1px solid rgba(224,85,85,.4)}
+.verdict-badge.unknown{background:rgba(167,139,250,.2);color:#c4b5fd;border:1px solid rgba(167,139,250,.4)}
+.result-title{font-size:1rem;font-weight:600;color:var(--gold);margin-bottom:8px}
+.result-body{font-size:.9rem;color:var(--text2);line-height:1.8;white-space:pre-wrap}
+.result-source{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:.78rem;color:var(--text3);}
+.loading-spinner{width:22px;height:22px;border:2px solid rgba(212,175,55,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
+.hf-grid{display:grid;gap:14px}
+.hf-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:18px;border-left:3px solid var(--red);transition:.2s;}
+.hf-card:hover{border-color:rgba(212,175,55,.35);transform:translateX(2px)}
+.hf-card .hf-ar{font-family:var(--arabic);font-size:1.1rem;color:var(--text);direction:rtl;margin-bottom:8px;line-height:1.7}
+.hf-card .hf-fr{font-size:.88rem;color:var(--text2);font-style:italic;margin-bottom:10px}
+.hf-card .hf-verdict{font-size:.8rem;padding:4px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:5px}
+.hf-card .mawdu{background:rgba(224,85,85,.15);color:#f08080;border:1px solid rgba(224,85,85,.3)}
+.hf-card .daif-jiddan{background:rgba(208,131,74,.15);color:#e8a96a;border:1px solid rgba(208,131,74,.3)}
+.hf-card .hf-source{font-size:.76rem;color:var(--text3);margin-top:8px}
+.hf-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filter-btn{padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:var(--font);font-size:.82rem;cursor:pointer;transition:.15s;}
+.filter-btn.active,.filter-btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(212,175,55,.07)}
+.secte-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:14px;}
+.secte-name{font-size:1.05rem;font-weight:600;color:var(--red);margin-bottom:4px}
+.secte-ar{font-family:var(--arabic);font-size:1.1rem;color:var(--text2);direction:rtl;margin-bottom:10px}
+.secte-desc{font-size:.88rem;color:var(--text2);margin-bottom:10px}
+.secte-dalil{background:rgba(212,175,55,.06);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:.84rem;color:var(--text3);}
+.secte-dalil .dalil-ar{font-family:var(--arabic);font-size:1rem;color:var(--gold2);direction:rtl;display:block;margin-bottom:4px}
+.danger-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:.76rem;background:rgba(224,85,85,.12);color:var(--red);border:1px solid rgba(224,85,85,.25);margin-bottom:10px;}
+.mythe-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:14px;border-left:3px solid var(--orange);}
+.mythe-titre{font-size:1rem;font-weight:600;color:var(--orange);margin-bottom:8px}
+.mythe-reponse{font-size:.88rem;color:var(--text2);margin-bottom:10px;line-height:1.8}
+.mythe-preuve{background:rgba(58,140,78,.07);border:1px solid rgba(58,140,78,.2);border-radius:8px;padding:10px 14px;font-size:.84rem;color:var(--green2);}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+@media(max-width:500px){.feature-grid{grid-template-columns:1fr}}
+.feature-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;}
+.feature-icon{font-size:1.5rem;margin-bottom:8px}
+.feature-title{font-size:.9rem;font-weight:600;color:var(--gold);margin-bottom:6px}
+.feature-desc{font-size:.82rem;color:var(--text2)}
+.warning-box{background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.25);border-radius:var(--r);padding:16px;margin-top:16px;font-size:.85rem;color:var(--text2);}
+.savants{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.savant-tag{padding:4px 12px;border-radius:20px;font-size:.8rem;background:rgba(212,175,55,.1);color:var(--gold);border:1px solid rgba(212,175,55,.2);}
+footer{text-align:center;padding:28px 20px;border-top:1px solid var(--border);font-size:.78rem;color:var(--text3);background:var(--bg2);margin-top:40px;}
+footer .footer-ar{font-family:var(--arabic);font-size:1rem;color:var(--gold);direction:rtl;display:block;margin-bottom:6px}
+@media(max-width:600px){.logo-ar{font-size:1.8rem}.tab-btn{font-size:.8rem;padding:12px 8px}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo-icon">⚖️</span>
+  <span class="logo-ar">ميزان</span>
+  <span class="logo-en">MiZan v2.0 — La Balance Islamique</span>
+  <span class="logo-sub">Vérification · Sectes &amp; Bid'ah · Mythes · Sources authentiques</span>
+</header>
+<div class="hadith-banner">
+  <span class="ar">مَنْ كَذَبَ عَلَيَّ مُتَعَمِّدًا فَلْيَتَبَوَّأْ مَقْعَدَهُ مِنَ النَّارِ</span>
+  <span class="fr">"Quiconque ment sur moi intentionnellement, qu'il prépare sa place dans le Feu"</span>
+  <span class="ref">Sahih Bukhari n°110 — Sahih Muslim n°3</span>
+</div>
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="verify">⚖️ Vérifier</button>
+  <button class="tab-btn" data-tab="hadith_f">📋 Hadith Falsifiés</button>
+  <button class="tab-btn" data-tab="sectes">🛡️ Sectes</button>
+  <button class="tab-btn" data-tab="mythes">💡 Mythes</button>
+  <button class="tab-btn" data-tab="about">ℹ️ À propos</button>
+</nav>
+
+<div class="tab-content active" id="tab-verify">
+  <div id="api-status-box">
+    <div class="status-dot"></div>
+    <span>Vérification IA active via Gemini</span>
+  </div>
+  <div class="stats-bar">
+    <span>Base locale : <b id="count-local">0</b> hadiths</span>
+  </div>
+  <div style="margin-bottom:16px">
+    <textarea id="input-text" placeholder="Colle un hadith ou une citation islamique…" rows="4"></textarea>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn btn-primary" id="btn-verify" onclick="verify()">⚖ Vérifier</button>
+    <button class="btn btn-secondary" onclick="clearInput()">✕ Effacer</button>
+  </div>
+  <div id="result-zone"></div>
+  <div style="margin-top:28px">
+    <div style="font-size:.82rem;color:var(--text3);margin-bottom:10px;letter-spacing:.06em;text-transform:uppercase">Exemples fréquents</div>
+    <div class="examples-grid" id="examples-grid"></div>
+  </div>
+</div>
+
+<div class="tab-content" id="tab-hadith_f">
+  <div style="margin-bottom:16px">
+    <div style="font-size:1.05rem;font-weight:600;color:var(--gold);margin-bottom:6px">📋 Hadiths Falsifiés & Faibles</div>
+    <div style="font-size:.85rem;color:var(--text2)">Base de données des hadiths inventés et très faibles qui circulent sur les réseaux sociaux.</div>
+  </div>
+  <div class="hf-filter">
+    <button class="filter-btn active" data-filter="all">Tous</button>
+    <button class="filter-btn" data-filter="mawdu">Inventés (Mawdu')</button>
+    <button class="filter-btn" data-filter="daif">Très Faibles</button>
+  </div>
+  <div class="hf-grid" id="hf-grid"></div>
+</div>
+
+<div class="tab-content" id="tab-sectes">
+  <div style="margin-bottom:16px">
+    <div style="font-size:1.05rem;font-weight:600;color:var(--gold);margin-bottom:6px">🛡️ Sectes & Courants Déviants</div>
+    <div style="font-size:.85rem;color:var(--text2)">Identification et réfutation selon le Coran, la Sunna et les avis des savants du Salaf.</div>
+  </div>
+  <div id="sectes-grid"></div>
+</div>
+
+<div class="tab-content" id="tab-mythes">
+  <div style="margin-bottom:16px">
+    <div style="font-size:1.05rem;font-weight:600;color:var(--gold);margin-bottom:6px">💡 Mythes sur l'Islam</div>
+    <div style="font-size:.85rem;color:var(--text2)">Les mensonges les plus répandus démontés avec les textes et la méthode du Salaf.</div>
+  </div>
+  <div id="mythes-grid"></div>
+</div>
+
+<div class="tab-content" id="tab-about">
+  <div style="text-align:center;margin-bottom:24px">
+    <span style="font-size:2.5rem">⚖️</span>
+    <div style="font-family:var(--arabic);font-size:1.5rem;color:var(--gold);margin-top:6px">ميزان الحق — بسم الله الرحمن الرحيم</div>
+    <div style="font-size:.85rem;color:var(--text2);margin-top:4px">MiZan v2.0 — Le Bouclier contre l'Ignorance et les Déviances</div>
+  </div>
+  <div class="feature-grid">
+    <div class="feature-card"><div class="feature-icon">⚖️</div><div class="feature-title">Peser le vrai du faux</div><div class="feature-desc">Des milliers de hadiths faibles ou inventés circulent chaque jour sur WhatsApp et TikTok. MiZan vérifie en quelques secondes.</div></div>
+    <div class="feature-card"><div class="feature-icon">🛡️</div><div class="feature-title">Protéger de la déviation</div><div class="feature-desc">Sectes, bid'ah — chaque mise en garde appuyée par le Coran et la Sunna. Avis de Al-Albani, Ibn Baz, Al-Uthaymin, Al-Fawzan.</div></div>
+    <div class="feature-card"><div class="feature-icon">💡</div><div class="feature-title">Démystifier les mensonges</div><div class="feature-desc">Islam = terrorisme, hijab = oppression... Les mythes les plus répandus démontés avec les textes du Salaf.</div></div>
+    <div class="feature-card"><div class="feature-icon">🌍</div><div class="feature-title">Accessible partout</div><div class="feature-desc">100% fonctionnel sans connexion (base locale). IA Gemini active. Pour toute la Ummah.</div></div>
+  </div>
+  <div class="warning-box">⚠️ <strong>Important :</strong> MiZan est un outil d'aide pédagogique. Il ne remplace pas un savant qualifié.</div>
+  <div style="margin-top:20px;font-size:.85rem;color:var(--text2)">Basé sur les travaux de :</div>
+  <div class="savants">
+    <span class="savant-tag">Al-Albani رحمه الله</span>
+    <span class="savant-tag">Ibn Baz رحمه الله</span>
+    <span class="savant-tag">Al-Uthaymin رحمه الله</span>
+    <span class="savant-tag">Al-Fawzan حفظه الله</span>
+    <span class="savant-tag">Ibn Hajar رحمه الله</span>
+    <span class="savant-tag">An-Nawawi رحمه الله</span>
+  </div>
+</div>
+
+<footer>
+  <span class="footer-ar">الحمد لله رب العالمين</span>
+  Al-Albani · Ibn Baz · Al-Uthaymin · Al-Fawzan<br>
+  MiZan v2.0 — Basé sur les sources authentiques du Salaf As-Salih
+</footer>
+
+<script>
+const GEMINI_KEY = "AIzaSyA-mpm083Nvio74IVrfnaAK4WZK6-toQ_g";
+
+const HADITHS_FALSIFIES = [
+  {ar:"اطلبوا العلم ولو في الصين",fr:"Cherchez le savoir même jusqu'en Chine",verdict:"mawdu",label:"Inventé (Mawdu')",source:"Al-Albani — Silsilah Da'ifah n°416",filter:"mawdu"},
+  {ar:"أنا مدينة العلم وعلي بابها",fr:"Je suis la cité du savoir et Ali en est la porte",verdict:"mawdu",label:"Inventé (Mawdu')",source:"Al-Albani — Silsilah Da'ifah n°2955",filter:"mawdu"},
+  {ar:"من عرف نفسه فقد عرف ربه",fr:"Celui qui se connaît lui-même connaît son Seigneur",verdict:"mawdu",label:"Inventé (Mawdu')",source:"Al-Albani — Silsilah Da'ifah n°601",filter:"mawdu"},
+  {ar:"لولاك لما خلقت الأفلاك",fr:"Sans toi, Je n'aurais pas créé les cieux",verdict:"mawdu",label:"Inventé (Mawdu')",source:"Al-Albani, Silsilah Da'ifah n°282 : Mensonge sur Allah",filter:"mawdu"},
+  {ar:"حب الوطن من الإيمان",fr:"L'amour de la patrie fait partie de la foi",verdict:"mawdu",label:"Inventé (Mawdu')",source:"Al-Albani — Silsilah Da'ifah n°36",filter:"mawdu"},
+  {ar:"التصوف حسن الخلق",fr:"Le soufisme c'est avoir un bon caractère",verdict:"mawdu",label:"Inventé — Bid'ah",source:"N'est pas un hadith. Le terme 'soufisme' n'existait pas à l'époque du Prophète ﷺ",filter:"mawdu"},
+  {ar:"نظافة الإيمان من الإيمان",fr:"La propreté vient de la foi",verdict:"daif",label:"Très Faible",source:"La version correcte : 'La pureté est la moitié de la foi' — Sahih Muslim n°223",filter:"daif"},
+  {ar:"المؤمن مرآة أخيه",fr:"Le croyant est le miroir de son frère",verdict:"daif",label:"Faible (Da'if)",source:"Abu Dawud — chaîne faible selon Al-Albani",filter:"daif"},
+  {ar:"الدنيا سجن المؤمن وجنة الكافر",fr:"Le monde est la prison du croyant et le paradis du mécréant",verdict:"mawdu",label:"Mal compris",source:"Ce hadith est Sahih (Muslim n°2956) mais très souvent mal utilisé",filter:"mawdu"},
+  {ar:"ليس منا من لم يرحم صغيرنا",fr:"N'est pas des nôtres celui qui n'a pas pitié de nos jeunes",verdict:"daif",label:"Version Déformée",source:"Version authentique dans Abu Dawud n°4943 — souvent citée tronquée",filter:"daif"}
+];
+
+const SECTES_DATA = [
+  {nom:"Chiisme (Rawafid)",ar:"الرافضة / الشيعة",danger:"Danger : Élevé",desc:"Culte des imams infaillibles, permissivité du mensonge (taqiyya), croyance en la corruption du Coran. Rejette la majorité des Compagnons.",dalil_ar:"وَالسَّابِقُونَ الْأَوَّلُونَ مِنَ الْمُهَاجِرِينَ وَالْأَنصَارِ",dalil_fr:"'Et les premiers en avant-garde parmi les Muhajirin et les Ansar...' — Coran 9:100",source:"Ibn Taymiyyah — Minhaj As-Sunnah"},
+  {nom:"Soufisme Extrême (Ghulat)",ar:"الصوفية الغلاة",danger:"Danger : Élevé",desc:"Adoration des tombeaux, wahdatul-wujud (panthéisme), pratiques hérétiques comme la transe et le dhikr inventé.",dalil_ar:"وَأَنَّ الْمَسَاجِدَ لِلَّهِ فَلَا تَدْعُوا مَعَ اللَّهِ أَحَدًا",dalil_fr:"'Les mosquées sont à Allah, n'invoquez donc personne avec Allah' — Coran 72:18",source:"Ibn Al-Qayyim — Ighathat Al-Lahfan"},
+  {nom:"Kharijites Modernes (Takfiristes)",ar:"الخوارج الجدد",danger:"Danger : Très Élevé",desc:"Déclarent kufr les musulmans ordinaires. Justifient le terrorisme. Condamnés par TOUS les savants.",dalil_ar:"يَمْرُقُونَ مِنَ الدِّينِ كَمَا يَمْرُقُ السَّهْمُ مِنَ الرَّمِيَّةِ",dalil_fr:"'Ils sortent de la religion comme la flèche sort du gibier' — Bukhari n°7562",source:"Ibn Baz, Al-Uthaymin, Al-Fawzan — condamnation unanime"},
+  {nom:"Mu'tazilah & Rationalisme Moderne",ar:"المعتزلة والعقلانيون",danger:"Danger : Moyen-Élevé",desc:"Primauté de la raison sur le texte révélé. Rejette des hadiths authentiques jugés 'irrationnels'.",dalil_ar:"فَإِن تَنَازَعْتُمْ فِي شَيْءٍ فَرُدُّوهُ إِلَى اللَّهِ وَالرَّسُولِ",dalil_fr:"'Si vous vous disputez sur quelque chose, référez-le à Allah et au Messager' — Coran 4:59",source:"Ibn Taymiyyah — Dar' Ta'arud"},
+  {nom:"Qadiyanisme (Ahmadiyya)",ar:"القاديانية / الأحمدية",danger:"Danger : Très Élevé — Hors Islam",desc:"Affirment qu'un prophète est venu après Muhammad ﷺ. Considérés comme non-musulmans par consensus.",dalil_ar:"وَلَٰكِن رَّسُولَ اللَّهِ وَخَاتَمَ النَّبِيِّينَ",dalil_fr:"'Le Messager d'Allah et le Sceau des prophètes' — Coran 33:40",source:"Consensus des savants musulmans"}
+];
+
+const MYTHES_DATA = [
+  {titre:"« L'Islam prône la violence et le terrorisme »",reponse:"Le terrorisme et le meurtre d'innocents sont formellement interdits en Islam. Les textes islamiques protègent les non-combattants, les femmes, les enfants et les vieillards en temps de guerre.",preuve:"'Celui qui tue une âme... c'est comme s'il avait tué toute l'humanité' — Coran 5:32"},
+  {titre:"« Le Coran a été modifié par les hommes »",reponse:"Le Coran est mémorisé intégralement par des millions de Huffaz. La chaîne de transmission (tawatur) est ininterrompue depuis le Prophète ﷺ.",preuve:"'C'est Nous qui avons fait descendre le Dhikr, et c'est Nous qui en sommes gardien' — Coran 15:9"},
+  {titre:"« Le hijab est une oppression des femmes »",reponse:"Le hijab est prescrit par Allah ﷻ comme obligation sur les femmes croyantes. Des millions de femmes le portent par conviction personnelle.",preuve:"'Dis aux croyantes de baisser leurs regards et de ne pas afficher leurs parures' — Coran 24:31"},
+  {titre:"« Muhammad ﷺ a inventé l'Islam »",reponse:"Muhammad ﷺ était illettré dans une société sans connaissance des écritures précédentes. Le Coran contient des informations impossibles pour un homme du 7e siècle.",preuve:"'Il ne parle pas sous l'effet du désir. Ce n'est qu'une révélation inspirée' — Coran 53:3-4"},
+  {titre:"« Les hadiths sont des inventions tardives »",reponse:"La science du hadith est la méthode critique la plus rigoureuse jamais développée. Imam Al-Bukhari a examiné 600 000 hadiths pour n'en retenir que ~7 000 authentiques.",preuve:"Méthode Rijal Al-Hadith : vérification de chaque transmetteur, sa mémoire, sa crédibilité, son époque"},
+  {titre:"« L'Islam est incompatible avec la science »",reponse:"La civilisation islamique a développé les mathématiques, la médecine et l'astronomie pendant que l'Europe était dans l'obscurantisme.",preuve:"'Lisez ! Au nom de ton Seigneur qui a créé' — Coran 96:1 | Al-Khawarizmi, Ibn Sina, Al-Biruni"}
+];
+
+const EXEMPLES = [
+  {ar:"اطلبوا العلم ولو في الصين",fr:"Cherchez le savoir même jusqu'en Chine"},
+  {ar:"لولاك لما خلقت الأفلاك",fr:"Sans toi, Je n'aurais pas créé les cieux"},
+  {ar:"حب الوطن من الإيمان",fr:"L'amour de la patrie fait partie de la foi"},
+  {ar:"من عرف نفسه فقد عرف ربه",fr:"Celui qui se connaît lui-même connaît son Seigneur"},
+];
+
+function renderExemples(){
+  document.getElementById('examples-grid').innerHTML=EXEMPLES.map(e=>`
+    <button class="example-chip" onclick="fillExample(this)">
+      <span class="ar">${e.ar}</span><span>${e.fr}</span>
+    </button>`).join('');
+}
+function renderHadithsFalsifies(){
+  document.getElementById('count-local').textContent=HADITHS_FALSIFIES.length;
+  document.getElementById('hf-grid').innerHTML=HADITHS_FALSIFIES.map(h=>`
+    <div class="hf-card" data-filter="${h.filter}">
+      <div class="hf-ar">${h.ar}</div>
+      <div class="hf-fr">"${h.fr}"</div>
+      <span class="hf-verdict ${h.verdict==='mawdu'?'mawdu':'daif-jiddan'}">${h.verdict==='mawdu'?'⛔':'⚠️'} ${h.label}</span>
+      <div class="hf-source">📚 ${h.source}</div>
+    </div>`).join('');
+}
+function renderSectes(){
+  document.getElementById('sectes-grid').innerHTML=SECTES_DATA.map(s=>`
+    <div class="secte-card">
+      <div class="secte-name">⚠️ ${s.nom}</div>
+      <div class="secte-ar">${s.ar}</div>
+      <span class="danger-tag">🔴 ${s.danger}</span>
+      <div class="secte-desc">${s.desc}</div>
+      <div class="secte-dalil">
+        <span class="dalil-ar">${s.dalil_ar}</span>
+        <span>${s.dalil_fr}</span>
+        <div style="margin-top:6px;font-size:.75rem;color:var(--text3)">📚 ${s.source}</div>
+      </div>
+    </div>`).join('');
+}
+function renderMythes(){
+  document.getElementById('mythes-grid').innerHTML=MYTHES_DATA.map(m=>`
+    <div class="mythe-card">
+      <div class="mythe-titre">❌ ${m.titre}</div>
+      <div class="mythe-reponse">${m.reponse}</div>
+      <div class="mythe-preuve">✅ ${m.preuve}</div>
+    </div>`).join('');
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f=btn.dataset.filter;
+    document.querySelectorAll('.hf-card').forEach(c=>{c.style.display=(f==='all'||c.dataset.filter===f)?'block':'none';});
+  });
+});
+
+function fillExample(btn){document.getElementById('input-text').value=btn.querySelector('.ar').textContent;}
+function clearInput(){document.getElementById('input-text').value='';document.getElementById('result-zone').innerHTML='';}
+
+function checkLocal(text){
+  const t=text.trim();
+  return HADITHS_FALSIFIES.find(h=>t.includes(h.ar.substring(0,12))||t.toLowerCase().includes(h.fr.substring(0,15).toLowerCase()))||null;
+}
+
+async function callGemini(text){
+  const prompt=`Tu es un expert en sciences du hadith (Mustalah Al-Hadith) selon la méthode salafie et les travaux de Al-Albani, Ibn Baz, Al-Uthaymin, Al-Fawzan.
+Analyse ce hadith ou citation islamique et donne :
+1. VERDICT : SAHIH / HASAN / DA'IF / DA'IF JIDDAN / MAWDU (INVENTÉ) / NON-HADITH / INCONNU
+2. EXPLICATION courte (2-4 phrases)
+3. SOURCES si connues (numéro Bukhari, Muslim, avis Al-Albani...)
+4. MISE EN GARDE si nécessaire
+Texte : "${text}"
+Réponds en français. Commence par [VERDICT].`;
+
+  // Liste de modèles Gemini à essayer dans l'ordre
+  const models = [
+    "gemini-2.0-flash",
+    "gemini-2.0-flash-lite",
+    "gemini-1.5-pro",
+    "gemini-1.5-pro-latest",
+    "gemini-pro"
+  ];
+
+  for(const model of models){
+    try{
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`,
+        {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({
+            contents:[{parts:[{text:prompt}]}],
+            generationConfig:{temperature:0.3,maxOutputTokens:700}
+          })
+        }
+      );
+      const rawText = await resp.text();
+      if(!rawText || rawText.trim()==='') { continue; }
+      let data;
+      try{ data = JSON.parse(rawText); } catch(je){ continue; }
+      if(!resp.ok){ continue; }
+      const result = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if(result) return result;
+    }catch(e){
+      if(e instanceof TypeError) throw new Error("Connexion impossible à Gemini.");
+      continue;
+    }
+  }
+  throw new Error("Aucun modèle Gemini disponible. Réessaie dans quelques secondes.");
+}
+
+function parseVerdict(text){
+  const t=text.toUpperCase();
+  if(t.includes('[MAWDU')||t.includes('INVENTÉ')||t.includes('MAWDU')) return 'mawdu';
+  if(t.includes("DA'IF JIDDAN")||t.includes('TRÈS FAIBLE')) return 'daif';
+  if(t.includes("[DA'IF")||t.includes("DA'IF")||t.includes('[FAIBLE')) return 'daif';
+  if(t.includes('[SAHIH')||t.includes('SAHIH')||t.includes('[AUTHENTIQUE')) return 'sahih';
+  if(t.includes('[HASAN')||t.includes('HASAN')) return 'sahih';
+  return 'unknown';
+}
+function verdictLabel(v){
+  if(v==='mawdu') return {icon:'⛔',text:"INVENTÉ (Mawdu')",cls:'mawdu'};
+  if(v==='daif') return {icon:'⚠️',text:"FAIBLE (Da'if)",cls:'daif'};
+  if(v==='sahih') return {icon:'✅',text:'AUTHENTIQUE',cls:'sahih'};
+  return {icon:'🔍',text:'À VÉRIFIER',cls:'unknown'};
+}
+
+async function verify(){
+  const inputText=document.getElementById('input-text').value.trim();
+  if(!inputText){
+    document.getElementById('result-zone').innerHTML=`<div class="result-card" style="text-align:center;color:var(--text3);padding:30px">Colle un hadith ou une citation islamique à vérifier.</div>`;
+    return;
+  }
+  document.getElementById('result-zone').innerHTML=`
+    <div class="result-card" style="text-align:center;padding:30px">
+      <div class="loading-spinner" style="margin:0 auto 12px"></div>
+      <div style="color:var(--text2);font-size:.9rem">Analyse en cours via Gemini…</div>
+    </div>`;
+  document.getElementById('btn-verify').disabled=true;
+  try{
+    const local=checkLocal(inputText);
+    let aiText='', verdict='unknown';
+    try{
+      aiText=await callGemini(inputText);
+      verdict=parseVerdict(aiText);
+    }catch(e){
+      aiText=`⚠️ ${e.message}`;
+      if(local) verdict=local.verdict==='mawdu'?'mawdu':'daif';
+    }
+    if(local) verdict=local.verdict==='mawdu'?'mawdu':'daif';
+    const vl=verdictLabel(verdict);
+    document.getElementById('result-zone').innerHTML=`
+      <div class="result-card ${verdict}">
+        <span class="verdict-badge ${vl.cls}">${vl.icon} ${vl.text}</span>
+        ${local?`<div class="result-title">📚 Base locale</div><div class="result-body">${local.fr}</div><div class="result-source">🔍 ${local.source}</div>`:''}
+        ${aiText?`<div class="result-title" style="margin-top:${local?'16px':'0'}">🤖 Analyse Gemini</div><div class="result-body">${aiText.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`:''}
+      </div>`;
+  }finally{
+    document.getElementById('btn-verify').disabled=false;
+  }
+}
+
+document.getElementById('input-text').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)) verify();
+});
+
+renderExemples();
+renderHadithsFalsifies();
+renderSectes();
+renderMythes();
+</script>
+</body>
+</html>
